@@ -69,7 +69,7 @@ ZIG_TARGET=$ARCH-linux-gnu.$GLIBC_VER
 [ "$STATIC" = 1 ] && ZIG_TARGET=$ARCH-linux-musl
 
 MAKE="${MAKE:-$(command -v gmake || command -v make)}"
-"$MAKE" --version 2>/dev/null | grep -q 'GNU Make' || {
+grep -q 'GNU Make' < <("$MAKE" --version 2>/dev/null) || {
   echo "GNU make required" >&2
   exit 1
 }
@@ -165,7 +165,7 @@ echo ">>> done: $IOTOP_BIN"
 "$IOTOP_BIN" --version
 if [ "$STATIC" = 1 ]; then
   # static musl libc embeds the loader path as a string, so check for an interpreter header.
-  if readelf -l "$IOTOP_BIN" | grep -q INTERP; then
+  if grep -q INTERP < <(readelf -l "$IOTOP_BIN"); then
     echo "WARNING: iotop references a dynamic loader, not fully static" >&2
   else
     echo "fully static"

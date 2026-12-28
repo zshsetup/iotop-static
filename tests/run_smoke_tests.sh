@@ -32,12 +32,12 @@ fail() {
 
 version="$("$IOTOP" --version)"
 # prints the command as run, then the version
-echo "$version" | grep -Eq ' [0-9]+\.[0-9]+$' || fail "iotop --version: $version"
+grep -Eq ' [0-9]+\.[0-9]+$' <<<"$version" || fail "iotop --version: $version"
 pass "$version"
 
 # the options and the full-screen mode need the taskstats interface of the kernel, which containers
 # often lack, so only the usage output is checked
-"$IOTOP" --help 2>&1 | grep -q -i 'usage' || fail "iotop --help"
+grep -q -i 'usage' < <("$IOTOP" --help 2>&1) || fail "iotop --help"
 pass "usage"
 
 if ! LC_ALL=C grep -a -q 'ld-musl' "$IOTOP"; then
